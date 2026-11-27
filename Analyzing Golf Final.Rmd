@@ -1,0 +1,447 @@
+---
+title: "Analyzing Golf"
+author: "Rachael Adams, Bristol Johnson, Ben Mathews, Matthew Etherington, Kately Bach"
+date: "2025-04-14"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+In golf, success is dependent on a player's proficiency in multiple fundamental skills. At the professional level, understanding of how performance evolves over time is critical in understanding the implications of policy changes, technological advances, and other factors such as course variation. Our project seeks to identify statistical trends for the past 20 years, specifically looking at those that pass the cut in the U.S. Open, one of the world's top tournaments. By analyzing data from 2003-2023, we aim to discover and explore historical trends in key performance statistics in order to better understand recent evolutions in the sport. This analysis will assist us in answering our central question: **How has the performance of those in the cut, in the US Open, evolved over time?** Through the answering of this question, we aim to see how recent technological advances and more have impacted performance amongst the world’s top players. We hope this project will be able to help players, coaches, and analysts better understand past performance and current trends in the context of the sport’s recent history.
+
+## Background
+
+A player’s main objective in golf is to complete each hole in as few strokes (hits of the ball) as possible. They must get the ball from the tee into the hole, while avoiding obstacles such as rough grass, sand, and water. Each hole is given a "par," a score denoting the expected number of strokes a skilled player would need to complete it. A player's performance relative to the par defines their score, and contributes to their "handicap" (average performance across courses).
+
+The PGA (Professional Golfer's Association) U.S. Open is one of four major golf championships, and each year hosts the world's top players. Players qualify through exemptions (past performances and rankings), or through open qualifier tournaments. After two rounds (36c holes), the players undergo a "cut," in which only the top 60 players (and ties) advance to the final rounds. Making the cut is critical for success in the U.S. Open.
+
+To understand how top performers have been impacted by recent historical trends, we will focus on four core statistics, each focusing on different fundamental skills:
+
+-   Driving Accuracy Percentage
+
+    This statistic reflects a player’s ability to start a hole well by hitting strong, accurate, and consistent shots from the tee box. Driving Accuracy Percentage measures the percentage of tee shots that land in the fairway. More accurate hits set up easier subsequent shots.
+
+    DAP % = number of fairways hit / total number of drives attempted
+
+-   Greens in Regulation Percentage
+
+    A statistic reflecting a players ability to get the ball onto, or closer to, the green (the area of short smooth grass around the hole). GIR percentage measures the percentage of holes where a player reaches the green in the expected number of strokes (two strokes less than par).
+
+    GIR % = number of greens hit in regulation / total number of holes played.
+
+-   Scrambling
+
+    Scrambling refers to a player's ability to make par or better after missing the green in regulation. This measures the ability of players to recover from mistakes as well as their short-game skills.
+
+    Scrambling % = number of successful scrambles / total number of scrambles attempted
+
+-   Putting Average
+
+    Putting Average represents the average number of putts (stroke taken on green to roll ball into or near hole) shot per hole.
+
+    Putting Average % = total number of putts taken / total number of rounds
+
+## Data
+
+We are using data from PGAtour.com, PGA's official website, which provides a complete and accurate record of U.S. Open performance where statistics are standardized, reliable, and directly comparable across seasons. This 20 year span includes a broad range of performances across varying courses and conditions, equipment advances, as well as other trends.
+
+We utilized R to compile 20 years of data into singular CSVs for each statistic in order to streamline our process of analysis.
+
+```{r}
+# Loading Driving Accuracy Percentage data 
+dap <- read.csv("DAP.csv")
+
+# Loading Greens in Regulation Percentage data
+gir <- read.csv("GIR.csv")
+
+# Loading Scrambling Data
+scram <- read.csv("SCRAM.csv")
+
+# Loading Putting Average Data
+putave <-read.csv("AVG.csv")
+```
+
+## Visualizing Data for Analysis
+
+In order to visualize and explore historical trends over time, we decided to plot box plots for each year in order to determine what years had changes or variations in certain metrics. We utilized R to calculate an averaged minimum, maximum, and mean across all years in order to also visualize an overall historical trend over the past 20 years. 
+
+### Driving Accuracy Percentage
+
+We begin with Driving Accuracy Percentage, making a data frame of purely DAP data for each year to be used in our analysis. Then, we establish values for weighted mean, minimum, and maximums for each year which will be used in both our plot as well as analysis.
+
+```{r}
+# Creating data frame exclusively containing DAP data for each year.
+DAP_COLUMNS<-dap[,paste0("X_",3:23)]
+
+# Creating vector of average DAP values for each year
+dap_means <- colMeans(DAP_COLUMNS, na.rm=TRUE)
+
+# Defining weighted (total) DAP mean for all years
+dap_weighted <- mean(dap_means)
+```
+
+```{r}
+# Defining average minimum and maximum values across years
+dap_min_ave <- mean(sapply(DAP_COLUMNS, min, na.rm=TRUE))
+
+dap_max_ave <- mean(sapply(DAP_COLUMNS, max, na.rm=TRUE))
+```
+
+With the weighted minimum, maximum, and mean values for each year calculated, we plot them in a box plot to observe the distribution for each year.
+
+```{r}
+# Creating a boxplot for each year
+boxplot(DAP_COLUMNS,
+        main = "Boxplots of 2003 through 2023 with min and max",
+        ylab = "Driving Accuracy %",
+        col = "lightblue",
+        border = "darkblue",
+        notch = FALSE,
+        las = 2)
+
+abline(h=dap_weighted, col="red") # Line representing weighted average of all scores
+abline(h=mean(dap_min_ave), col="darkgreen") # Line representing average of DAP minimums 
+abline(h=mean(dap_max_ave), col="brown") # Line representing average of DAP maximums
+```
+#### DAP Observed Trends
+
+Over the course of 20 years, the DAP displayed inconsistent improvement. The DAP stayed consistent, however, from 2007 to 2023 as there shows some improvement in DAP if one was to omit the COVID years of 2020 to 2022. This can be attributed to the growing technology in golf such as customized fitting in drivers that is meant to help golfers' swings, however it can have the opposite affect, negatively affecting the golfers' swings. 
+
+### GIR Percentage
+
+As for Greens in Regulation Percentage, we made a data frame of purely GIR data for each year to be used in our analysis. Then, we establish values for weighted mean, minimum, and maximums for each year which will be used in both our plot as well as analysis.
+
+```{r}
+# Creating data frame exclusively containing GIR data for each year.
+GIR_AVG_COLUMNS<-gir[,paste0("X_",3:23)]
+
+# Creating vector of average GIR values for each year
+gir_means <- colMeans(GIR_AVG_COLUMNS, na.rm=TRUE)
+
+# Defining weighted (total) GIR mean for all years
+gir_weighted <- mean(gir_means)
+```
+
+
+
+```{r}
+# Defining average minimum and maximum values for each year
+gir_min_ave <- mean(sapply(GIR_AVG_COLUMNS, min, na.rm=TRUE))
+
+gir_max_ave <- mean(sapply(GIR_AVG_COLUMNS, max, na.rm=TRUE))
+```
+
+```{r}
+# Creating a boxplot for each year
+boxplot(GIR_AVG_COLUMNS,
+        main = "Boxplots of 2003 through 2023 with min and max",
+        ylab = "Greens in Regulation %",
+        col = "lightblue",
+        border = "darkblue",
+        notch = FALSE,
+        las = 2)
+
+abline(h=gir_weighted, col="red") # Line representing weighted average of all scores
+abline(h=mean(gir_min_ave), col="darkgreen") # Line representing average of GIR minimums 
+abline(h=mean(gir_max_ave), col="brown") # Line representing average of GIR maximums
+```
+#### GIR Observed Trends
+
+Over the course of 20 years, when titanium became standard in 2004, there is a near linear increase from 2004 to about 2009 displaying an increase in GIR performance. However, in 2009 custom fitting became popular which allowed for variability in GIR yet there remained a general increase in GIR until about 2018. In 2018 there was as drop in GIR as AI was being introduced, however, in 2021 this picked back up again. Overall GIR has slowly increased over the past 20 years, with variability being attributed to adapting to new tools and technology. 
+
+
+### Scrambling
+
+As for Scrambling, we made a data frame of purely scrambling data for each year to be used in our analysis. Then, we establish values for weighted mean, minimum, and maximums for each year which will be used in both our plot as well as analysis.
+
+```{r}
+# Creating data frame exclusively containing scrambling data for each year.
+SCRAM_COLUMNS<-scram[,paste0("X_",3:23)]
+
+# Creating vector of average scrambling values for each year
+scram_means <- colMeans(SCRAM_COLUMNS, na.rm=TRUE)
+
+# Defining weighted (total) scrambling mean for all years
+scram_weighted <- mean(scram_means)
+```
+
+```{r}
+# Defining average minimum and maximum values for each year
+scram_min_ave <- mean(sapply(SCRAM_COLUMNS, min, na.rm=TRUE))
+
+scram_max_ave <- mean(sapply(SCRAM_COLUMNS, max, na.rm=TRUE))
+```
+
+```{r}
+# Creating a boxplot for each year
+boxplot(SCRAM_COLUMNS,
+        main = "Boxplots of 2003 through 2023 with min and max",
+        ylab = "Scrambling %",
+        col = "lightblue",
+        border = "darkblue",
+        notch = FALSE,
+        las = 2)
+
+abline(h=scram_weighted, col="red") # Line representing weighted average of all scores
+abline(h=mean(scram_min_ave), col="darkgreen") # Line representing average of GIR minimums 
+abline(h=mean(scram_max_ave), col="brown") # Line representing average of GIR maximums
+```
+#### Scrambling Observed Trends
+
+Generally speaking, over the course of 20 years, scrambling stayed about consistently the same. There is little variability in scrambling. Any variability can be attributed to factors such as weather or course specific characteristics that make the course more difficult than others. Overall scrambling has stayed consitent throughout the history of the U.S. Open. 
+
+### Putting
+
+As for Putting Average, we made a data frame of purely putting average data for each year to be used in our analysis. Then, we establish values for weighted mean, minimum, and maximums for each year which will be used in both our plot as well as analysis.
+
+```{r}
+# Creating data frame exclusively containing putting data for each year.
+PUT_COLUMNS<-putave[,paste0("AVG_",3:23)]
+
+# Creating vector of average putting values for each year
+put_means <- colMeans(PUT_COLUMNS, na.rm=TRUE)
+
+# Defining weighted (total) putting mean for all years
+put_weighted <- mean(put_means)
+```
+
+```{r}
+# Defining average minimum and maximum values for each year
+put_min_ave <- mean(sapply(PUT_COLUMNS, min, na.rm=TRUE))
+
+put_max_ave <- mean(sapply(PUT_COLUMNS, max, na.rm=TRUE))
+```
+
+```{r}
+# Creating a boxplot for each year
+boxplot(PUT_COLUMNS,
+        main = "Boxplots of 2003 through 2023 with min and max",
+        ylab = "Putting Average",
+        col = "lightblue",
+        border = "darkblue",
+        notch = FALSE,
+        las = 2)
+
+abline(h=put_weighted, col="red") # Line representing weighted average of all scores
+abline(h=mean(put_min_ave), col="darkgreen") # Line representing average of putting minimums 
+abline(h=mean(put_max_ave), col="brown") # Line representing average of putting maximums
+```
+#### Putting Observed Trends
+
+In the past 20 years the putting average for the U.S. Open has stayed very consistent. In 2019 there was a drop in putting average however, this can be attributed to the course, Pebble Beach. At Pebble Beach there are smaller greens at each hole, and majority of the greens slope towards the water, making it easier for golfers to putt, therefore reducing the putting average. Overall there is no significant trend in putting average, it has been consistent. 
+
+## Looking at 2024
+To further consider the implications/strength of the broader 20-year trend, we compared this to data from the 2024 US Open. We created scatterplots displaying the distribution of scores by rank, and utilized the quantile function to create a threshold reflecting the broader 20 year historical trend for comparison
+
+### DAP
+
+We plotted the 2024 U.S. Open DAP data into a scatter plot and compared it with the mean and range of our historical data. 
+
+```{r}
+# Loading 2024 data
+DAP2024 <- read.csv("DAP2024.csv")
+
+# Isolating DAP values
+DAP2024values <- DAP2024$'X.'
+
+# Creating scatter plot
+plot(DAP2024values, type = "p", main = "Driving Accuracy Percentage Scatterplot of U.S. Open 2024", xlab = "Players", ylab = "DAP", ylim = c(25,100))
+
+#Creating lines representing average minimum, maximum, and mean over the last 20 years
+abline(h=dap_min_ave, col = "orange", lty = 2, lwd = 2)
+abline(h=dap_weighted, col = "red", lty = 2, lwd = 2)
+abline(h=dap_max_ave, col = "orange", lty = 2, lwd = 2)
+```
+
+Based on the scatter plot, the DAP for 2024 displays an improvement from the historical data, as there were many data points above the historical weighted maximum, as well as the weighted mean. 
+
+```{r}
+# Creating threshold 
+dapthreshold <- quantile(DAP_COLUMNS, 0.05, na.rm = TRUE)
+
+# Graphing scatter plot with threshold
+plot(DAP2024values, type = "b", pch = 16, col = "blue",
+     main = "Driving Accuracy Percentage Scatterplot of U.S. Open 2024",
+     ylab = "DAP", xlab = "Player", ylim =c(25, 100))
+
+# Highlight points above threshold in red
+points(which(DAP2024values < dapthreshold),
+       DAP2024values[DAP2024values < dapthreshold],
+       col = "red", pch = 16)
+
+# Add threshold line
+abline(h = dapthreshold, col = "red", lwd = 2, lty = 2)
+
+```
+
+The threshold displays further implication that there is an improvement in DAP for the 2024 U.S. Open based on the historical data from the previous 20 years. The data is all well above the bottom 5% of the historical data. 
+
+### GIR
+
+We plotted the 2024 U.S. Open GIR data into a scatter plot and compared it with the mean and range of our historical data. 
+
+```{r}
+# Loading 2024 data
+GIR2024 <- read.csv("GIR2024.csv")
+
+# Isolating GIR values
+GIR2024values <- GIR2024$'X.'
+
+# Creating scatter plot
+plot(GIR2024values, type = "p", main = "Greens in Regulation Percentage Scatterplot of U.S. Open 2024", xlab = "Players", ylab = "GIR", ylim = c(25,100))
+
+#Creating lines representing average minimum, maximum, and mean over the last 20 years
+abline(h=gir_min_ave, col = "orange", lty = 2, lwd = 2)
+abline(h=gir_weighted, col = "red", lty = 2, lwd = 2)
+abline(h=gir_max_ave, col = "orange", lty = 2, lwd = 2)
+```
+
+Based on the scatter plot, the GIR for 2024 is within the historical data. The overall mean is just above the 2024 mean displaying some improvement as it is follows the trends from the previous 20 years. 
+
+```{r}
+#Creating threshold 
+girthreshold <- quantile(GIR_AVG_COLUMNS, 0.05, na.rm = TRUE)
+
+#Graphing scatter plot with threshold
+plot(GIR2024values, type = "b", pch = 16, col = "blue",
+     main = "Greens in Regulation Scatterplot of U.S. Open 2024",
+     ylab = "GIR", xlab = "Player", ylim =c(25, 100))
+
+# Highlight points above threshold in red
+low_indices <- which(GIR2024values < girthreshold)
+points(x = low_indices,
+       y = GIR2024values[low_indices],
+       col = "red", pch = 16)
+
+
+# Add threshold line
+abline(h = girthreshold, col = "red", lwd = 2, lty = 2)
+```
+
+The threshold displays consistency between the historical data and the 2024 U.S. Open for GIR. The 2024 data is within the bottom 5% of the historical data, with only about 5.5% of the data within the bottom 5%. 
+
+### Scrambling
+
+We plotted the 2024 U.S. Open scrambling data into a scatter plot and compared it with the mean and range of our historical data. 
+
+```{r}
+# Loading 2024 data
+SCRAM2024 <- read.csv("SCRAM2024.csv")
+
+# Isolating scrambling values
+SCRAM2024values <- SCRAM2024$'X.'
+
+# Creating scatter plot
+plot(SCRAM2024values, type = "p", main = "Scrambling Scatterplot of U.S. Open 2024", xlab = "Players", ylab = "Scram %", ylim = c(25,80))
+
+#Creating lines representing average minimum, maximum, and mean over the last 20 years
+abline(h=scram_min_ave, col = "orange", lty = 2, lwd = 2)
+abline(h=scram_weighted, col = "red", lty = 2, lwd = 2)
+abline(h=scram_max_ave, col = "orange", lty = 2, lwd = 2)
+```
+
+Based on the scatter plot, scrambling for 2024 is within the historical data. There seems to be a general slight increase as much of the data is above the overall weight mean, meaning there is a slight increase in scrambling percentage for 2024. The 2024 Open seems to be consistent with the historical data. 
+
+```{r}
+#Creating threshold 
+scramthreshold <- quantile(SCRAM_COLUMNS, 0.05, na.rm = TRUE)
+
+# Graphing scatter plot with threshold
+plot(SCRAM2024values, type = "b", pch = 16, col = "blue",
+     main = "Scrambling Scatterplot of U.S. Open 2024",
+     ylab = "Scram %", xlab = "Player", ylim =c(25, 80))
+
+# Highlight points above threshold in red
+low_indices <- which(SCRAM2024values < scramthreshold)
+points(x = low_indices,
+       y = SCRAM2024values[low_indices],
+       col = "red", pch = 16)
+
+
+# Add threshold line
+abline(h = scramthreshold, col = "red", lwd = 2, lty = 2)
+```
+
+The threshold displays further implication that there is an improvement in scrambling for the 2024 U.S. Open based on the historical data from the previous 20 years. Majority of the data is above the bottom 5%, with only about 2% within the bottom 5%.  
+
+### Putting
+
+We plotted the 2024 U.S. Open putting average data into a scatter plot and compared it with the mean and range of our historical data. 
+
+```{r}
+# Loading 2024 data
+PUTAVE2024 <- read.csv("AVG2024.csv")
+
+# Isolating putting average values
+PUTAVE2024values <- PUTAVE2024$AVG
+
+# Creating scatter plot
+plot(PUTAVE2024values, type = "p", main = "Putting Average Scatterplot of U.S. Open 2024", xlab = "Players", ylab = "Putting Average", ylim = c(1.5,2.1))
+
+#Creating lines representing average minimum, maximum, and mean over the last 20 years
+abline(h=put_min_ave, col = "orange", lty = 2, lwd = 2)
+abline(h=put_weighted, col = "red", lty = 2, lwd = 2)
+abline(h=put_max_ave, col = "orange", lty = 2, lwd = 2)
+```
+
+Based on the scatter plot, the putting average for 2024 remains to be within the historical trends. It is within the range of the historical data and displays generally even. Overall the 2024 Open remained consistent with the historical previous 20 years of data. 
+
+```{r}
+# Creating threshold 
+putthreshold <- quantile(PUT_COLUMNS, 0.95, na.rm = TRUE)
+
+# Graphing scatter plot with threshold
+plot(PUTAVE2024values, type = "b", pch = 16, col = "blue",
+     main = "Putting Average Scatterplot of U.S. Open 2024",
+     ylab = "Put Ave", xlab = "Player", ylim =c(1.5, 2.1))
+
+# Highlight points above threshold in red
+low_indices <- which(PUTAVE2024values < putthreshold)
+points(x = low_indices,
+       y = PUTAVE2024values[low_indices],
+       col = "red", pch = 16)
+
+
+# Add threshold line
+abline(h = putthreshold, col = "red", lwd = 2, lty = 2)
+```
+
+The threshold displays further implication that there is consistency in putting average for the 2024 U.S. Open. Based on a 95% threshold due the lower the putting average, the better, only about 2% of the 2024 data is above the threshold from the historical data. 
+
+## Results
+
+Scrambling over the past 20 years has remained relatively constant. In the years 2003-2010, the scrambling percentage for those years is slightly below the weighted mean and in the years after there is a slight increase. This could be accounted for by the 2010 USGA groove rule that required wedges to have a less aggressive v-groove which made wedges less sharp and therefore impacted scrambling. This change in technology affects the spin of the ball and can therefore affect its distance. In the remaining thirteen years there are sporadic changes in scrambling percentages due to research that could be accounted for by the course conditions. When it is more humid, the greens are more receptive and therefore golfers will take more risk leading to different ranges in scrambling. We conclude that in the past golfers' talent in scrambling does not affect scrambling percentage and it is more reflective of the course difficulty and weather conditions.
+
+Over the last 20 years we observed that DAP has had a relatively upwards trend, this can only be understood between the years 2009-2023. It's important to note that the DAP could also decrease as course difficulty will increase as time goes on and the sport gets better. With that in mind we also omit 2020-2021 when drawing a conclusion, this is due to them being Covid years and having larger variability in trends over time. In our most recent 2024 data we saw that it exceeded our weighted mean and the past year's mean, bolstering our claim to DAP having an upwards trend. This shows that when custom fitting was put into place in 2009 there began an upwards trend of DAP throughout the proceeding years, nevertheless we believe that other variables and courses do strongly affect how this statistic could change. 
+
+Overall, GIR has increased over the years of 2003-2023. Within these 21 years, we’ve seen multiple embedded trends. In 2003, titanium clubs were introduced. After a big drop from 2003-2004, we saw a big increase up until 2009. In 2009, custom-fitting was introduced. We saw a big drop in 2010. From 2010-2017, the GIR percentages were sporadic, but overall increased throughout the years. In 2018, AI custom-fitting was introduced. This also resulted in a large decrease in GIR percentages. From 2018-2023, there was once again a trend upwards in percentages. We can conclude that advances in technology have affected GIR percentages for the better. Following these trends and results, we can expect GIR percentages to gradually rise until the PGA makes a new technology change. Once there is a change, we can expect a drop in percentages and then an increase over multiple years. 
+
+In the past 20 years, putting average for the U.S. Open has barely changed. It has remained consistent throughout time, with a small drop in putting average in 2019. This was attributed to the course characteristics of Pebble Beach, as Pebble Beach has significantly smaller greens for every hole compared to other courses, as well as a decreasing slope towards the ocean. Pebble Beach’s greens allow for a smaller putting average just by its characteristics. Overall however, the putting average remained consistent, and stayed consistent for the 2024 U.S. Open. This shows that despite any changes in putting technologies a golfer’s putting average will typically remain the same throughout their career based on the historical data. 
+
+
+## Recommendations for Future Work
+
+Although the original thought for this project was to create a predictive model for future golfers to be successful in the U.S. open and surpass the cut, the data of golfers that did not surpass the cut, after the second round, is behind a paywall and not accessible. In future work, one could collect this data and use it to predict if a golfer will make it past the future cuts given their statistics. Another way to move further in this subject, is to use the same process to predict success in other tournaments. The process could be very similar to what was done in this project, but looking at trends in the past 20 years of other PGA Tour tournaments, such as The Masters. To advance it even further, one could try to account for weather-specific conditions, such as humidity which greatly affects all aspects of golf, for a more nuanced model. 
+
+## Works Cited
+
+Davis, Mike. "Setting Up a Golf Course for a USGA Championship." *Green Section Record*, United States Golf Association, 16 May 2007, gsr.lib.msu.edu/2000s/2007/070516.pdf.
+
+Equipment Rules. The R&A, https://www.randa.org.
+
+Equipment Standards. United States Golf Association, https://www.usga.org.
+
+How does pebble beach test the best? with the smallest greens in major championship golf. Pebble Beach Resorts. (2019, June 18). https://www.pebblebeach.com/insidepebblebeach/how-does-pebble-beach-test-the-best-with-the-smallest-greens-in-major-championship-golf/ 
+
+Most Wanted Driver 2020. MyGolfSpy, 2020, https://mygolfspy.com.
+
+Sens, Josh. “How Bryson DeChambeau Bulked Up to Crush Drives.” Golf Digest, 1 July 2020, https://www.golfdigest.com/story/bryson-dechambeau-bulked-up-driving-distance. 
+
+Tadman, Joel. “The Future of Putting? Armlock Method Tested.” Golf Monthly, Golf Monthly, 
+10 May 2022, www.golfmonthly.com/videos/gear-video/future-putting-arm-lock-method-tested.
+
+2020 Hot List: Drivers. Golf Digest, 2020, https://www.golfdigest.com/hot-list. 
+
+
+
+
